@@ -63,6 +63,15 @@ export default function AIAgentAssistant({ user }: AIAgentAssistantProps) {
   const [isTyping, setIsTyping] = useState(false)
   const navigate = useNavigate()
 
+  // Open AI Agent popover upon custom event from landing page or buttons
+  useEffect(() => {
+    const handleOpen = () => setIsOpen(true)
+    window.addEventListener('open-ai-agent', handleOpen)
+    return () => {
+      window.removeEventListener('open-ai-agent', handleOpen)
+    }
+  }, [])
+
   // Initial welcome message tailored for Gen Z (16-22)
   const initialMessages: Message[] = useMemo(() => [
     {

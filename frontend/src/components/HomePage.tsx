@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   BookHeart, HeartHandshake, Leaf, Sparkles, Sunrise, Users, Target, BarChart3,
-  Download, Smartphone, QrCode, ShieldCheck, CheckCircle2, Camera, Bot,
+  Download, Smartphone, ShieldCheck, CheckCircle2, Camera, Bot,
   Share2, PlusSquare, Zap, Heart, Layers,
   Smile, Star, Lock, Sparkle, Compass
 } from 'lucide-react'
@@ -190,97 +190,60 @@ function Dashboard({ user }: { user: User }) {
   )
 }
 
-/* ── SVG QR Code Graphic (Crisp & Authentic) ── */
-function BrandQRCode() {
+/* ── PWA Benefits Showcase Card (Visual Benefits & Direct Install Guide) ── */
+function PWABenefitsShowcase() {
   return (
-    <div className="qr-visual-card">
-      <div className="qr-badge-top">
-        <Smartphone size={13} /> QUÉT BẰNG CAMERA ĐIỆN THOẠI
+    <div className="pwa-benefits-showcase">
+      <div className="pwa-benefit-header">
+        <span className="pwa-benefit-badge">
+          <Sparkles size={13} /> TRẢI NGHIỆM APP NGUYÊN BẢN
+        </span>
+        <div className="pwa-app-identity">
+          <img src="/trongdao.png.png" alt="Logo" className="pwa-logo-img" />
+          <div className="pwa-app-info">
+            <strong>Nhật Ký Của Tôi</strong>
+            <span>New Beginning • PWA Edition</span>
+          </div>
+        </div>
       </div>
-      <div className="qr-code-frame">
-        <svg
-          viewBox="0 0 160 160"
-          className="qr-code-svg"
-          aria-label="Mã QR tải ứng dụng New Beginning"
-        >
-          {/* Background */}
-          <rect width="160" height="160" rx="14" fill="#ffffff" />
-          
-          {/* Top-Left Finder */}
-          <rect x="14" y="14" width="36" height="36" rx="6" fill="#1a2233" />
-          <rect x="20" y="20" width="24" height="24" rx="3" fill="#ffffff" />
-          <rect x="25" y="25" width="14" height="14" rx="2" fill="#1a2233" />
-          
-          {/* Top-Right Finder */}
-          <rect x="110" y="14" width="36" height="36" rx="6" fill="#1a2233" />
-          <rect x="116" y="20" width="24" height="24" rx="3" fill="#ffffff" />
-          <rect x="121" y="25" width="14" height="14" rx="2" fill="#1a2233" />
 
-          {/* Bottom-Left Finder */}
-          <rect x="14" y="110" width="36" height="36" rx="6" fill="#1a2233" />
-          <rect x="20" y="116" width="24" height="24" rx="3" fill="#ffffff" />
-          <rect x="25" y="121" width="14" height="14" rx="2" fill="#1a2233" />
+      <div className="pwa-benefit-list">
+        <div className="pwa-benefit-item">
+          <div className="pwa-benefit-icon-box zap">
+            <Zap size={18} />
+          </div>
+          <div className="pwa-benefit-text">
+            <strong>Mở tức thì từ màn hình chính</strong>
+            <p>Khởi chạy trong 0.5s như app gốc, không qua trung gian App Store</p>
+          </div>
+        </div>
 
-          {/* Data Matrix Modules (Simulated Authentic Pattern) */}
-          <g fill="#2b364c">
-            {/* Top row dots */}
-            <rect x="58" y="16" width="6" height="6" rx="1" />
-            <rect x="70" y="16" width="6" height="6" rx="1" />
-            <rect x="82" y="16" width="6" height="6" rx="1" />
-            <rect x="94" y="16" width="6" height="6" rx="1" />
+        <div className="pwa-benefit-item">
+          <div className="pwa-benefit-icon-box lock">
+            <Lock size={18} />
+          </div>
+          <div className="pwa-benefit-text">
+            <strong>Bảo mật ngoại tuyến 100%</strong>
+            <p>Viết nhật ký, cảm xúc an toàn mọi lúc ngay cả khi không có mạng</p>
+          </div>
+        </div>
 
-            <rect x="58" y="28" width="6" height="12" rx="1" />
-            <rect x="76" y="28" width="12" height="6" rx="1" />
-            <rect x="94" y="28" width="6" height="6" rx="1" />
-
-            <rect x="64" y="44" width="6" height="6" rx="1" />
-            <rect x="82" y="44" width="6" height="6" rx="1" />
-
-            {/* Left side column dots */}
-            <rect x="16" y="58" width="6" height="6" rx="1" />
-            <rect x="28" y="58" width="6" height="12" rx="1" />
-            <rect x="16" y="76" width="12" height="6" rx="1" />
-            <rect x="34" y="76" width="6" height="6" rx="1" />
-            <rect x="16" y="92" width="6" height="6" rx="1" />
-            <rect x="28" y="92" width="12" height="6" rx="1" />
-
-            {/* Right side column dots */}
-            <rect x="116" y="58" width="6" height="12" rx="1" />
-            <rect x="128" y="58" width="12" height="6" rx="1" />
-            <rect x="134" y="74" width="6" height="12" rx="1" />
-            <rect x="116" y="80" width="12" height="6" rx="1" />
-            <rect x="122" y="94" width="6" height="6" rx="1" />
-            <rect x="134" y="94" width="12" height="6" rx="1" />
-
-            {/* Bottom row dots */}
-            <rect x="58" y="116" width="6" height="12" rx="1" />
-            <rect x="70" y="122" width="12" height="6" rx="1" />
-            <rect x="90" y="116" width="6" height="6" rx="1" />
-            <rect x="102" y="122" width="6" height="12" rx="1" />
-            <rect x="76" y="136" width="18" height="6" rx="1" />
-            <rect x="60" y="136" width="8" height="6" rx="1" />
-            <rect x="102" y="138" width="8" height="6" rx="1" />
-            <rect x="120" y="120" width="6" height="6" rx="1" />
-            <rect x="132" y="120" width="12" height="6" rx="1" />
-            <rect x="126" y="134" width="14" height="6" rx="1" />
-          </g>
-
-          {/* Center Brand Badge */}
-          <rect x="62" y="62" width="36" height="36" rx="10" fill="#fef9c3" stroke="#eab308" strokeWidth="2" />
-          <circle cx="80" cy="80" r="12" fill="#1a2233" />
-          <path
-            d="M76 80 L79 83 L85 76"
-            stroke="#ffffff"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-          />
-        </svg>
+        <div className="pwa-benefit-item">
+          <div className="pwa-benefit-icon-box phone">
+            <Smartphone size={18} />
+          </div>
+          <div className="pwa-benefit-text">
+            <strong>Tiết kiệm 99% bộ nhớ máy</strong>
+            <p>Cài đặt siêu nhanh, dung lượng chưa tới 2 MB, không nóng máy</p>
+          </div>
+        </div>
       </div>
-      <div className="qr-caption">
-        <strong>Tương thích 100% iOS & Android</strong>
-        <span>Mở camera quét để lưu ứng dụng ngay</span>
+
+      <div className="pwa-benefit-callout">
+        <span className="pwa-callout-hand">👆</span>
+        <div className="pwa-callout-text">
+          Nhấn nút <strong>"CÀI ĐẶT APP NGAY"</strong> ở bên trái để lưu ứng dụng!
+        </div>
       </div>
     </div>
   )
@@ -411,24 +374,32 @@ function Landing() {
 
   // Handle PWA Prompt Trigger
   const handlePwaInstall = async () => {
+    if (isInstalled) {
+      scrollToDownloadSection()
+      setInstallFeedback('Ứng dụng đã được cài đặt trên thiết bị của bạn! Bạn có thể mở trực tiếp từ màn hình chính 🎉')
+      setTimeout(() => setInstallFeedback(null), 5000)
+      return
+    }
+
     if (deferredPrompt) {
       try {
         await deferredPrompt.prompt()
         const choice = await deferredPrompt.userChoice
         if (choice.outcome === 'accepted') {
           setIsInstalled(true)
-          setInstallFeedback('Đang thêm ứng dụng vào màn hình chính của bạn...')
+          setInstallFeedback('Chúc mừng! Ứng dụng đang được thêm vào màn hình chính của bạn 🎉')
         }
         setDeferredPrompt(null)
       } catch (err) {
         scrollToDownloadSection()
+        setInstallFeedback('Vui lòng làm theo hướng dẫn 3 bước bên dưới để cài đặt ứng dụng!')
       }
     } else {
-      // Scroll to instructions and give helpful feedback
+      // Gracefully scroll to platform instructions and show friendly feedback toast
       scrollToDownloadSection()
-      setInstallFeedback('Vui lòng xem hướng dẫn 3 bước cài đặt PWA siêu tốc bên dưới!')
-      setTimeout(() => setInstallFeedback(null), 5000)
+      setInstallFeedback('Trình duyệt chưa hỗ trợ cài tự động 1-chạm. Vui lòng xem hướng dẫn 3 bước nhanh bên dưới!')
     }
+    setTimeout(() => setInstallFeedback(null), 6000)
   }
 
   // Scroll to download section helper
@@ -520,21 +491,20 @@ function Landing() {
               </p>
 
               <div className="hero-cta-group">
+                <Link
+                  to="/register"
+                  className="button primary btn-hero-primary"
+                >
+                  <Sparkles size={18} />
+                  <span>Bắt đầu ngay (Miễn phí)</span>
+                </Link>
                 <button
                   type="button"
-                  className="button primary btn-hero-primary pwa-trigger-btn"
+                  className="button secondary btn-hero-secondary pwa-trigger-btn"
                   onClick={handlePwaInstall}
                 >
                   <Download size={18} />
-                  <span>Tải App Ngay (PWA)</span>
-                </button>
-                <button
-                  type="button"
-                  className="button secondary btn-hero-secondary"
-                  onClick={scrollToDownloadSection}
-                >
-                  <QrCode size={18} />
-                  <span>Quét mã trải nghiệm</span>
+                  <span>Cài App Ngay (PWA)</span>
                 </button>
               </div>
 
@@ -663,21 +633,20 @@ function Landing() {
               </p>
 
               <div className="hero-cta-group">
+                <Link
+                  to="/register"
+                  className="button primary btn-hero-primary btn-locket-cta"
+                >
+                  <Sparkles size={18} />
+                  <span>Đăng ký / Bắt đầu ngay</span>
+                </Link>
                 <button
                   type="button"
-                  className="button primary btn-hero-primary btn-locket-cta"
+                  className="button secondary btn-hero-secondary"
                   onClick={handlePwaInstall}
                 >
                   <Download size={18} />
                   <span>Tải App Locket Nhật Ký</span>
-                </button>
-                <button
-                  type="button"
-                  className="button secondary btn-hero-secondary"
-                  onClick={scrollToDownloadSection}
-                >
-                  <Smartphone size={18} />
-                  <span>Xem hướng dẫn cài đặt</span>
                 </button>
               </div>
 
@@ -794,14 +763,13 @@ function Landing() {
                   <Bot size={18} />
                   <span>Trò chuyện cùng AI Agent</span>
                 </button>
-                <button
-                  type="button"
+                <Link
+                  to="/register"
                   className="button secondary btn-hero-secondary"
-                  onClick={handlePwaInstall}
                 >
-                  <Download size={18} />
-                  <span>Cài đặt App</span>
-                </button>
+                  <Sparkles size={18} />
+                  <span>Đăng ký / Bắt đầu ngay</span>
+                </Link>
               </div>
 
               <div className="hero-trust-row">
@@ -1069,9 +1037,9 @@ function Landing() {
             </div>
           </div>
 
-          {/* Right Column: QR Code & Value Propositions */}
+          {/* Right Column: PWA Benefits Showcase & Value Propositions */}
           <div className="download-qr-card">
-            <BrandQRCode />
+            <PWABenefitsShowcase />
 
             <div className="download-specs-grid">
               <div className="spec-card">

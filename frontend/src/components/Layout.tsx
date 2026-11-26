@@ -206,10 +206,16 @@ export default function Layout({ user, setUser, children }: LayoutProps) {
                   </button>
                 </div>
               ) : (
-                <Link className="login-pill-btn" to="/login">
-                  <LogIn size={15} />
-                  <span>Đăng nhập</span>
-                </Link>
+                <div className="guest-action-group" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <Link className="login-pill-btn" to="/login">
+                    <LogIn size={15} />
+                    <span>Đăng nhập</span>
+                  </Link>
+                  <Link className="topbar-register-btn" to="/register">
+                    <Sparkles size={14} />
+                    <span>Bắt đầu ngay</span>
+                  </Link>
+                </div>
               )}
 
               <button
@@ -301,9 +307,14 @@ export default function Layout({ user, setUser, children }: LayoutProps) {
                 </button>
               </>
             ) : (
-              <Link className="mobile-login-btn" to="/login" onClick={() => setMobileOpen(false)}>
-                <LogIn size={16} /> Đăng nhập / Bắt đầu
-              </Link>
+              <div className="mobile-guest-links" style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%' }}>
+                <Link className="mobile-login-btn" to="/login" onClick={() => setMobileOpen(false)}>
+                  <LogIn size={16} /> Đăng nhập
+                </Link>
+                <Link className="mobile-register-btn" to="/register" onClick={() => setMobileOpen(false)}>
+                  <Sparkles size={16} /> Bắt đầu ngay (Đăng ký)
+                </Link>
+              </div>
             )}
           </div>
         </div>
