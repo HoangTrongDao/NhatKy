@@ -168,10 +168,10 @@ export default function MessagesPage() {
       await loadConversations()
       setLoading(false)
 
-      // Nếu có query param ?user=X, mở chat với người đó
-      const userId = searchParams.get('user')
-      if (userId) {
-        selectUser(Number(userId))
+      // Nếu có query param ?user=X hoặc ?userId=X, mở chat với người đó
+      const userIdParam = searchParams.get('user') || searchParams.get('userId')
+      if (userIdParam) {
+        selectUser(Number(userIdParam))
       }
     }
     init()
@@ -224,6 +224,7 @@ export default function MessagesPage() {
       }
 
       setMessages(data)
+      window.dispatchEvent(new Event('nb_messages_updated'))
     } catch { /* ignore */ }
     if (showLoading) setLoadingMessages(false)
   }
@@ -263,6 +264,7 @@ export default function MessagesPage() {
       }
       setNewMessage('')
       loadConversations()
+      window.dispatchEvent(new Event('nb_messages_updated'))
     } catch { /* ignore */ }
     setSending(false)
     inputRef.current?.focus()

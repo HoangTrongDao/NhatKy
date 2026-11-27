@@ -1,10 +1,10 @@
-import { useEffect, useState, useCallback, FormEvent } from 'react'
+import { useEffect, useState, useCallback, FormEvent, useRef, ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
   BookHeart, Plus, LockKeyhole, Search, X, Pencil,
   Camera, Calendar, Maximize2
 } from 'lucide-react'
-import { api, User, Memory } from '../api'
+import { api, User, Memory, compressImageDataUrl } from '../api'
 import { useToast } from './Toast'
 import RequireUser from './RequireUser'
 import PageHeader from './PageHeader'
@@ -26,6 +26,8 @@ export default function MemoriesPage({ user }: { user: User | null }) {
   const [content, setContent] = useState('')
   const [occurred, setOccurred] = useState('')
   const [visibility, setVisibility] = useState<'private' | 'public'>('private')
+  const [imageUrl, setImageUrl] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   /* ── Search/filter state ── */
   const [search, setSearch] = useState('')
@@ -37,7 +39,9 @@ export default function MemoriesPage({ user }: { user: User | null }) {
   const [editContent, setEditContent] = useState('')
   const [editOccurred, setEditOccurred] = useState('')
   const [editVisibility, setEditVisibility] = useState<'private' | 'public'>('private')
+  const [editImageUrl, setEditImageUrl] = useState<string | null>(null)
   const [editBusy, setEditBusy] = useState(false)
+  const editFileInputRef = useRef<HTMLInputElement | null>(null)
 
   /* ── Lightbox Viewer for existing memories with photo ── */
   const [lightboxMemory, setLightboxMemory] = useState<Memory | null>(null)
@@ -53,12 +57,12 @@ export default function MemoriesPage({ user }: { user: User | null }) {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  const load = useCallback(async (append = false, offset = 0) => {
+  const load = useCallback(async (append = false, offset = 0, currentSearch = search, currentVis = filterVis) => {
     try {
       if (!append) setLoading(true)
       const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(offset) })
-      if (search) params.set('search', search)
-      if (filterVis) params.set('visibility', filterVis)
+      if (currentSearch) params.set('search', currentSearch)
+      if (currentVis) params.set('visibility', currentVis)
       const data = await api<Memory[]>(`/memories?${params}`)
       setItems(prev => append ? [...prev, ...data] : data)
       setHasMore(data.length === PAGE_SIZE)
@@ -70,16 +74,46 @@ export default function MemoriesPage({ user }: { user: User | null }) {
     }
   }, [search, filterVis])
 
+  // Initial load
   useEffect(() => {
-    if (user) void load()
+    if (user) void load(false, 0, '', '')
   }, [user, load])
 
-  /* debounced search */
+  // Single debounced effect for search and filter changes
+  const isFirstRender = useRef(true)
   useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false
+      return
+    }
     if (!user) return
-    const t = setTimeout(() => load(), 300)
+    const t = setTimeout(() => {
+      void load(false, 0, search, filterVis)
+    }, 300)
     return () => clearTimeout(t)
-  }, [search, filterVis])
+  }, [search, filterVis, user, load])
+
+  const handleFile = async (e: ChangeEvent<HTMLInputElement>, isEdit = false) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    try {
+      const reader = new FileReader()
+      reader.onload = async () => {
+        const raw = reader.result as string
+        const optimized = await compressImageDataUrl(raw, 1080, 0.85)
+        if (isEdit) {
+          setEditImageUrl(optimized)
+        } else {
+          setImageUrl(optimized)
+        }
+      }
+      reader.readAsDataURL(file)
+    } catch {
+      addToast('Không thể đọc tệp ảnh này.', 'error')
+    } finally {
+      e.target.value = ''
+    }
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -92,15 +126,17 @@ export default function MemoriesPage({ user }: { user: User | null }) {
           title,
           content,
           occurred_at: occurred || null,
-          visibility
+          visibility,
+          image_url: imageUrl || null
         }),
       })
       setTitle('')
       setContent('')
       setOccurred('')
       setVisibility('private')
+      setImageUrl(null)
       addToast('Kỷ niệm đã được lưu giữ!', 'success')
-      await load()
+      await load(false, 0, search, filterVis)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Không lưu được kỷ niệm.')
     } finally {
@@ -113,7 +149,7 @@ export default function MemoriesPage({ user }: { user: User | null }) {
       await api(`/memories/${id}`, { method: 'DELETE' })
       addToast('Đã xóa kỷ niệm.', 'info')
       if (lightboxMemory?.id === id) setLightboxMemory(null)
-      await load()
+      await load(false, 0, search, filterVis)
     } catch (e) {
       addToast(e instanceof Error ? e.message : 'Không xóa được.', 'error')
     }
@@ -125,6 +161,7 @@ export default function MemoriesPage({ user }: { user: User | null }) {
     setEditContent(item.content)
     setEditOccurred(item.occurred_at || '')
     setEditVisibility(item.visibility)
+    setEditImageUrl(item.image_url || null)
   }
 
   async function saveEdit(e: FormEvent) {
@@ -139,11 +176,12 @@ export default function MemoriesPage({ user }: { user: User | null }) {
           content: editContent,
           occurred_at: editOccurred || null,
           visibility: editVisibility,
+          image_url: editImageUrl || null
         }),
       })
       setEditingId(null)
       addToast('Đã cập nhật kỷ niệm!', 'success')
-      await load()
+      await load(false, 0, search, filterVis)
     } catch (e) {
       addToast(e instanceof Error ? e.message : 'Không cập nhật được.', 'error')
     } finally {
@@ -214,6 +252,41 @@ export default function MemoriesPage({ user }: { user: User | null }) {
                   <option value="public">Chia sẻ lên Bảng tin cộng đồng</option>
                 </select>
               </label>
+            </div>
+
+            {/* ── Photo Attachment ── */}
+            <div className="locket-attachment-section" style={{ margin: '14px 0' }}>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={e => void handleFile(e, false)}
+              />
+
+              {imageUrl ? (
+                <div style={{ position: 'relative', width: '100%', maxWidth: 220, aspectRatio: '1/1', borderRadius: 18, overflow: 'hidden', border: '2px solid var(--line)', boxShadow: '0 4px 14px rgba(0,0,0,0.06)' }}>
+                  <img src={imageUrl} alt="Đính kèm" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <button
+                    type="button"
+                    onClick={() => setImageUrl(null)}
+                    style={{ position: 'absolute', top: 8, right: 8, background: 'rgba(0,0,0,0.6)', color: '#fff', border: 'none', borderRadius: '50%', width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                    title="Gỡ ảnh"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="button secondary small"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Camera size={14} />
+                  <span>Đính kèm hình ảnh kỷ niệm</span>
+                </button>
+              )}
             </div>
 
             <p className="field-hint">
@@ -306,6 +379,41 @@ export default function MemoriesPage({ user }: { user: User | null }) {
                             <option value="public">Công khai</option>
                           </select>
                         </label>
+                      </div>
+
+                      {/* Edit photo */}
+                      <div style={{ margin: '12px 0' }}>
+                        <input
+                          ref={editFileInputRef}
+                          type="file"
+                          accept="image/*"
+                          style={{ display: 'none' }}
+                          onChange={e => void handleFile(e, true)}
+                        />
+
+                        {editImageUrl ? (
+                          <div style={{ position: 'relative', width: '100%', maxWidth: 200, aspectRatio: '1/1', borderRadius: 16, overflow: 'hidden', border: '2px solid var(--line)' }}>
+                            <img src={editImageUrl} alt="Đính kèm" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                            <button
+                              type="button"
+                              onClick={() => setEditImageUrl(null)}
+                              style={{ position: 'absolute', top: 6, right: 6, background: 'rgba(0,0,0,0.6)', color: '#fff', border: 'none', borderRadius: '50%', width: 26, height: 26, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                              title="Gỡ ảnh"
+                            >
+                              <X size={14} />
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className="button secondary small"
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                            onClick={() => editFileInputRef.current?.click()}
+                          >
+                            <Camera size={14} />
+                            <span>Đổi / Thêm ảnh</span>
+                          </button>
+                        )}
                       </div>
 
                       <div className="edit-actions">

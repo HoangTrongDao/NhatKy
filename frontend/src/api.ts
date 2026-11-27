@@ -38,7 +38,21 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 
     const body = await response.json().catch(() => ({}))
 
-    if (!response.ok) throw new Error(body.detail || 'Có lỗi xảy ra. Vui lòng thử lại.')
+    if (!response.ok) {
+      let errorMsg = 'Có lỗi xảy ra. Vui lòng thử lại.'
+      if (typeof body.detail === 'string') {
+        errorMsg = body.detail
+      } else if (Array.isArray(body.detail)) {
+        errorMsg = body.detail
+          .map((d: any) => d.msg || (typeof d === 'string' ? d : JSON.stringify(d)))
+          .join(', ')
+      } else if (body.detail && typeof body.detail === 'object') {
+        errorMsg = JSON.stringify(body.detail)
+      } else if (body.message) {
+        errorMsg = String(body.message)
+      }
+      throw new Error(errorMsg)
+    }
 
     return body as T
 

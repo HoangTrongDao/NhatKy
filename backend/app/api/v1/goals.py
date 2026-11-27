@@ -12,12 +12,16 @@ router = APIRouter(prefix="/goals", tags=["goals"])
 
 @router.get("", response_model=list[GoalOut])
 def list_goals(
+    status: str | None = Query(default=None),
     limit: int = Query(default=20, ge=1, le=50),
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    stmt = select(Goal).where(Goal.user_id == user.id).order_by(Goal.created_at.desc()).offset(offset).limit(limit)
+    stmt = select(Goal).where(Goal.user_id == user.id)
+    if status:
+        stmt = stmt.where(Goal.status == status)
+    stmt = stmt.order_by(Goal.created_at.desc()).offset(offset).limit(limit)
     try:
         return db.scalars(stmt).all()
     except (OperationalError, ProgrammingError):

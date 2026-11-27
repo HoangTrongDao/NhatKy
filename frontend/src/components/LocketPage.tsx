@@ -1467,6 +1467,27 @@ export default function LocketPage({ user }: { user: User | null }) {
                       <div className="locket-publish-box">
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                           <label style={{ fontSize: 13, fontWeight: 700, color: '#38242a' }}>
+                            Lời nhắn / Chú thích
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="Gửi một lời nhắn nhẹ cùng khoảnh khắc..."
+                            value={caption}
+                            onChange={e => setCaption(e.target.value)}
+                            maxLength={140}
+                            style={{
+                              padding: '10px 14px',
+                              borderRadius: '12px',
+                              border: '1.5px solid rgba(230, 103, 126, 0.25)',
+                              fontSize: '14px',
+                              outline: 'none',
+                              background: '#fff'
+                            }}
+                          />
+                        </div>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                          <label style={{ fontSize: 13, fontWeight: 700, color: '#38242a' }}>
                             Ai có thể thấy khoảnh khắc này?
                           </label>
                           {/* Chọn đối tượng xem */}

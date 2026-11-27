@@ -44,7 +44,7 @@ export default function AuthPage({ mode, onUser }: Props) {
       const me = await api<User>('/auth/me')
       onUser(me)
       addToast(mode === 'login' ? 'Chào mừng bạn trở lại!' : 'Tài khoản đã được tạo thành công!', 'success')
-      navigate('/memories')
+      navigate('/')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Không thể đăng nhập.')
     } finally {

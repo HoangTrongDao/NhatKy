@@ -72,12 +72,12 @@ export default function ForgotPassword() {
           <h1>Thành Công</h1>
 
           <p className="muted">
-            Mật khẩu đã được cập nhât, quay về trang đăng nhập
+            Mật khẩu đã được cập nhật thành công. Bạn có thể quay về trang đăng nhập.
           </p>
 
           <Link className="button primary full" to="/login">
             <ArrowLeft size={16} />
-            Quay lại 
+            Quay lại đăng nhập
           </Link>
 
           <p className="privacy-hint">

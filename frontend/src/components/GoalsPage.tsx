@@ -30,15 +30,30 @@ export default function GoalsPage({ user }: { user: User | null }) {
   const [editBusy, setEditBusy] = useState(false)
   const editFileInputRef = useRef<HTMLInputElement | null>(null)
 
+  /* ── Filter state ── */
+  const [statusFilter, setStatusFilter] = useState<'all' | 'planned' | 'in_progress' | 'completed'>('all')
+
   /* ── Lightbox state ── */
   const [lightboxItem, setLightboxItem] = useState<Goal | null>(null)
 
   const { addToast } = useToast()
 
-  const load = useCallback(async (append = false, offset = 0) => {
+  // Esc key listener to close lightbox
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setLightboxItem(null)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
+
+  const load = useCallback(async (append = false, offset = 0, currentFilter = statusFilter) => {
     try {
       if (!append) setLoading(true)
       const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(offset) })
+      if (currentFilter !== 'all') {
+        params.set('status', currentFilter)
+      }
       const data = await api<Goal[]>(`/goals?${params}`)
       setItems(prev => append ? [...prev, ...data] : data)
       setHasMore(data.length === PAGE_SIZE)
@@ -48,9 +63,9 @@ export default function GoalsPage({ user }: { user: User | null }) {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [statusFilter])
 
-  useEffect(() => { if (user) void load() }, [user, load])
+  useEffect(() => { if (user) void load(false, 0, statusFilter) }, [user, statusFilter, load])
 
   const handleFile = async (e: ChangeEvent<HTMLInputElement>, isEdit = false) => {
     const file = e.target.files?.[0]
@@ -232,6 +247,31 @@ export default function GoalsPage({ user }: { user: User | null }) {
               <span>{items.length} mục</span>
             </div>
 
+            {/* Filter pills */}
+            <div className="filter-pills" style={{ display: 'flex', gap: 8, marginBottom: 16, overflowX: 'auto', paddingBottom: 4 }}>
+              {(['all', 'planned', 'in_progress', 'completed'] as const).map(tab => (
+                <button
+                  key={tab}
+                  type="button"
+                  className={`pill-btn ${statusFilter === tab ? 'active' : ''}`}
+                  onClick={() => setStatusFilter(tab)}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: 999,
+                    border: '1px solid var(--line)',
+                    background: statusFilter === tab ? 'var(--nature-goals, #eab308)' : 'var(--card-bg, #fff)',
+                    color: statusFilter === tab ? '#fff' : 'inherit',
+                    fontSize: 13,
+                    fontWeight: statusFilter === tab ? 600 : 400,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  {tab === 'all' ? 'Tất cả' : tab === 'planned' ? 'Dự định' : tab === 'in_progress' ? 'Đang thực hiện' : 'Hoàn thành'}
+                </button>
+              ))}
+            </div>
+
             {loading ? (
               <SkeletonCards />
             ) : items.length === 0 ? (
@@ -326,6 +366,11 @@ export default function GoalsPage({ user }: { user: User | null }) {
                       )}
 
                       <div className="goal-actions" style={{ marginTop: 14 }}>
+                        {item.status !== 'planned' && (
+                          <button className="button small secondary" onClick={() => void updateStatus(item, 'planned')}>
+                            Đặt lại dự định
+                          </button>
+                        )}
                         {item.status !== 'in_progress' && (
                           <button className="button small secondary" onClick={() => void updateStatus(item, 'in_progress')}>
                             <Clock size={13} /> Đang thực hiện

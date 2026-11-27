@@ -36,6 +36,15 @@ export default function ReflectionsPage({ user }: { user: User | null }) {
 
   const { addToast } = useToast()
 
+  // Esc key listener to close lightbox
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setLightboxItem(null)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
+
   const load = useCallback(async (append = false, offset = 0) => {
     try {
       if (!append) setLoading(true)

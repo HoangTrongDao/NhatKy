@@ -14,6 +14,7 @@ import ReflectionsPage from './components/ReflectionsPage'
 import GoalsPage from './components/GoalsPage'
 import CommunityPage from './components/CommunityPage'
 import ProfilePage from './components/ProfilePage'
+import RequireUser from './components/RequireUser'
 import AIAgentAssistant from './components/AIAgentAssistant'
 import { Analytics } from '@vercel/analytics/react'
 
@@ -53,8 +54,8 @@ function App() {
           <Route path="/locket" element={<LocketPage user={user} />} />
           <Route path="/reflections" element={<ReflectionsPage user={user} />} />
           <Route path="/goals" element={<GoalsPage user={user} />} />
-          <Route path="/friends" element={<FriendsPage />} />
-          <Route path="/messages" element={<MessagesPage />} />
+          <Route path="/friends" element={<RequireUser user={user}><FriendsPage /></RequireUser>} />
+          <Route path="/messages" element={<RequireUser user={user}><MessagesPage /></RequireUser>} />
           <Route path="/community" element={<CommunityPage />} />
           <Route path="/profile" element={<ProfilePage user={user} onUserUpdate={setUser} />} />
           <Route path="/profile/:userId" element={<ProfilePage user={user} onUserUpdate={setUser} />} />

@@ -16,13 +16,15 @@ export default defineConfig({
       includeAssets: ['favicon.ico'],
 
       manifest: {
-        name: 'Nhật Ký - New Beginning',
+        name: 'Nhật Ký Của Tôi – New Beginning',
         short_name: 'Nhật Ký',
+        lang: 'vi',
         description: 'Không gian lưu giữ những câu chuyện và ký ức của bạn.',
         theme_color: '#f5efe6',
         background_color: '#f5efe6',
         display: 'standalone',
         orientation: 'portrait',
+        // start_url và scope là '/' để hoạt động với cả localhost, staging và tên miền .com chính thức
         start_url: '/',
         scope: '/',
         icons: [
